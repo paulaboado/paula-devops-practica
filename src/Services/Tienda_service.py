@@ -21,6 +21,7 @@ class TiendaService:
         email: str,
         tipo: str = "cliente",
         direccion: Optional[str] = None,
+        password_hash: Optional[str] = None,
     ) -> Usuario:
         """Registra un nuevo cliente o administrador.
 
@@ -29,16 +30,17 @@ class TiendaService:
             email (str): Correo electrónico.
             tipo (str, optional): Tipo de usuario. Por defecto, cliente.
             direccion (Optional[str], optional): Dirección del cliente.
-        
+            password_hash (Optional[str], optional): Hash de la contraseña.
+
         Returns:
             Usuario: Usuario creado.
         """
         if tipo.lower() == "administrador":
-            usuario = Administrador(nombre, email)
+            usuario = Administrador(nombre, email, password_hash)
         else:
             if not direccion:
                 direccion = "Sin dirección"
-            usuario = Cliente(nombre, email, direccion)
+            usuario = Cliente(nombre, email, direccion, password_hash)
 
         self.usuarios.append(usuario)
         return usuario
@@ -61,6 +63,18 @@ class TiendaService:
             Optional[Usuario]: Usuario encontrado o None si no existe.
         """
         return next((u for u in self.usuarios if u.id == usuario_id), None)
+
+    def obtener_usuario_por_email(self, email: str) -> Optional[Usuario]:
+        """Busca un usuario mediante su email (es el nombre de usuario del login).
+
+        Args:
+            email (str): Correo electrónico del usuario.
+
+        Returns:
+            Optional[Usuario]: Usuario encontrado o None si no existe.
+        """
+        email = email.strip().lower()
+        return next((u for u in self.usuarios if u.email.lower() == email), None)
 
     def anadir_producto(self, producto: Producto) -> None:
         """Añade un producto al inventario.
